@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Drayton Wiser Monitor</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script defer src="/static/app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>Wiser Heating</h1>
+        <div class="status-line">
+          <span id="connectionDot" class="status-dot unknown"></span>
+          <span id="connectionText">Starting</span>
+          <span id="lastUpdated"></span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="cancelAllButton" class="quiet-button" type="button">Cancel Overrides</button>
+        <button id="refreshButton" class="primary-button" type="button">Refresh</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="setupPanel" class="setup-band hidden">
+        <div>
+          <h2>Connection Required</h2>
+          <p>Enter the local Heat Hub address and secret. The app saves them to `.env` on this machine.</p>
+          <form id="setupForm" class="setup-form">
+            <label>
+              <span>Hub address</span>
+              <input id="setupHost" name="host" autocomplete="off" placeholder="192.168.0.118" required>
+            </label>
+            <label>
+              <span>Secret</span>
+              <input id="setupSecret" name="secret" type="password" autocomplete="off" required>
+            </label>
+            <label class="checkbox-label">
+              <input id="setupEnableControl" name="enableControl" type="checkbox">
+              <span>Enable heating controls</span>
+            </label>
+            <button id="saveConfigButton" class="primary-button" type="submit">Save And Test</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="summary-band">
+        <div id="summaryGrid" class="summary-grid"></div>
+      </section>
+
+      <section id="alertsBand" class="alerts-band hidden">
+        <h2>Alerts</h2>
+        <div id="alertsList" class="alerts-list"></div>
+      </section>
+
+      <section class="rooms-band">
+        <div class="section-heading">
+          <div>
+            <h2>Rooms</h2>
+            <p id="controlNotice"></p>
+          </div>
+        </div>
+        <div id="roomsGrid" class="rooms-grid"></div>
+      </section>
+
+      <section id="hotWaterBand" class="hot-water-band hidden">
+        <div class="section-heading">
+          <div>
+            <h2>Hot Water</h2>
+            <p id="hotWaterStatus"></p>
+          </div>
+          <div class="hot-water-actions">
+            <button data-hot-water-action="on" class="quiet-button" type="button">On 30m</button>
+            <button data-hot-water-action="off" class="quiet-button" type="button">Off</button>
+            <button data-hot-water-action="cancel" class="quiet-button" type="button">Cancel</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="devices-band">
+        <div class="section-heading">
+          <div>
+            <h2>Devices</h2>
+            <p id="deviceCaption"></p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Device</th>
+                <th>Room</th>
+                <th>Battery</th>
+                <th>Signal</th>
+                <th>Temperature</th>
+                <th>Demand</th>
+              </tr>
+            </thead>
+            <tbody id="devicesTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="deep-dive-band">
+        <div class="section-heading">
+          <div>
+            <h2>Deep Dive</h2>
+            <p id="deepDiveCaption">Raw hub records, device relationships, and every reported field.</p>
+          </div>
+          <div class="deep-dive-actions">
+            <button id="loadDeepDiveButton" class="primary-button" type="button">Refresh Deep Dive</button>
+          </div>
+        </div>
+        <div id="deepDiveCounts" class="entity-counts"></div>
+        <div class="deep-dive-controls">
+          <select id="deepDiveMode" aria-label="Deep dive mode">
+            <option value="devices">Devices</option>
+            <option value="rooms">Rooms</option>
+            <option value="system">System</option>
+            <option value="hot_water">Hot Water</option>
+            <option value="raw">Raw Hub Data</option>
+          </select>
+          <input id="deepDiveSearch" type="search" placeholder="Search fields and values" aria-label="Search deep dive">
+          <select id="rawSourceFilter" aria-label="Raw data source">
+            <option value="domain">Domain</option>
+            <option value="network">Network</option>
+            <option value="schedules">Schedules</option>
+            <option value="opentherm">OpenTherm</option>
+          </select>
+        </div>
+        <div class="deep-dive-layout">
+          <aside id="deepDiveList" class="deep-dive-list"></aside>
+          <div id="deepDiveDetails" class="deep-dive-details"></div>
+          <div class="raw-json-panel">
+            <div class="raw-json-heading">
+              <h3>Raw JSON</h3>
+              <button id="copyRawJsonButton" class="quiet-button" type="button">Copy</button>
+            </div>
+            <pre id="rawJsonTree" class="json-view"></pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </body>
+</html>
